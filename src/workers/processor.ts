@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { createServer } from 'node:http';
 import { getHeapStatistics } from 'node:v8';
 import { JobService } from '../services/job';
 import { QueueClient } from '../lib/queueClient';
@@ -38,6 +39,11 @@ function logHeapLimit() {
 export async function runProcess() {
   Environment.load();
   await connectDatabase();
+  // Answers while the event loop is responsive, so the ECS container health check can see the task.
+  const healthPort = Number.parseInt(Environment.getOptional('HEALTH_PORT', '5001'));
+  createServer((_req, res) =>
+    res.end(JSON.stringify({ healthy: true, msg: 'Processor worker appears healthy.' })),
+  ).listen(healthPort);
   logger.info('Shapeshift processor worker started.');
   logHeapLimit();
   const queueClient = new QueueClient();
