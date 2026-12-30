@@ -10,7 +10,7 @@ RUN apt-get update -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Install all deps (dev included for build)
-COPY package*.json ./
+COPY package*.json .npmrc ./
 RUN npm ci && npm cache clean --force
 
 # Build
@@ -34,7 +34,7 @@ RUN apt-get update -y \
     && apt-get autoremove -y
 
 # Prod-only deps
-COPY package*.json ./
+COPY package*.json .npmrc ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 # Copy build output from build stage

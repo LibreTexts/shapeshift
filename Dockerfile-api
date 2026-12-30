@@ -1,9 +1,9 @@
-FROM node:lts-alpine3.23 AS build
+FROM node:24-alpine3.23 AS build
 
 WORKDIR /usr/src/shapeshift
 
 # Install all deps (dev included for build)
-COPY package*.json ./
+COPY package*.json .npmrc ./
 RUN npm ci && npm cache clean --force
 
 # Build
@@ -11,14 +11,14 @@ COPY . .
 RUN npm run build
 
 # ── Runtime stage ─────────────────────────────────────────────
-FROM node:lts-alpine3.23
+FROM node:24-alpine3.23
 
 LABEL org.opencontainers.image.source="https://github.com/LibreTexts/shapeshift"
 
 WORKDIR /usr/src/shapeshift
 
 # Prod-only deps
-COPY package*.json ./
+COPY package*.json .npmrc ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 # Copy build output from build stage
