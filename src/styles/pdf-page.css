@@ -965,3 +965,10 @@ dt {
   break-inside: avoid;
   -prince-pdf-tag-type: Artifact;
 }
+
+/* Author opt-out: keeps an element on the live library but drops it from PDF output.
+   Does NOT keep content out of EPUBs, which don't load this stylesheet. EPUBService must
+   remove .lt-no-print elements itself if that's needed. */
+.lt-no-print {
+  display: none !important;
+}
